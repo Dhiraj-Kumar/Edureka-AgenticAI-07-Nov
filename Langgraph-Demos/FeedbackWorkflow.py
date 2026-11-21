@@ -2,7 +2,7 @@ from langgraph.graph import START, END, StateGraph, MessagesState
 from langchain_openrouter import ChatOpenRouter
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain_core.messages import HumanMessage
-from typing import TypedDict, Literal
+from typing import Literal
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 from langgraph.prebuilt import ToolNode, tools_condition
@@ -112,8 +112,14 @@ response = workflow.invoke(
 interrupt_response = response.get("__interrupt__")
 if interrupt_response:
     print("Workflow interrupted")
+    print("1. Yes")
+    print("2. No")
+
     user_input = input("Your response: ").lower()
-    result = workflow.invoke(
-        Command(resume=user_input),
-        config={"configurable": {"thread_id": "1"}}
-    )
+    if(user_input)==1:
+        result = workflow.invoke(
+            Command(resume=user_input),
+            config={"configurable": {"thread_id": "1"}}
+        )
+    else:
+        print("Thank you. No action is taken")

@@ -1,0 +1,71 @@
+from langsmith import Client, evaluate
+from langchain_openrouter import ChatOpenRouter
+from dotenv import load_dotenv
+from rag import rag_pipeline
+from openai import OpenAI
+from openevals.llm import create_llm_as_judge
+from openevals.prompts import CORRECTNESS_PROMPT, HALLUCINATION_PROMPT, RAG_RETRIEVAL_RELEVANCE_PROMPT
+import os
+
+load_dotenv()
+
+judge_client = OpenAI(
+    base_url="https://openrouter.ai/api/v1",
+    api_key=os.getenv("OPENROUTER_API_KEY")
+)
+
+JUDGE_MODEL = "openai/gpt-5.4-mini"
+
+correctness_judge = create_llm_as_judge(
+    prompt=CORRECTNESS_PROMPT,
+    judge=judge_client,
+    model=JUDGE_MODEL,
+    feedback_key="correctness"
+)
+
+hallucination_judge = create_llm_as_judge(
+    prompt=HALLUCINATION_PROMPT,
+    judge=judge_client,
+    model=JUDGE_MODEL,
+    feedback_key="hallucination",
+)
+
+retrieval_judge = create_llm_as_judge(
+    prompt=RAG_RETRIEVAL_RELEVANCE_PROMPT,
+    judge=judge_client,
+    model=JUDGE_MODEL,
+    feedback_key="retrieval_relevance",
+)
+
+# Evaluators
+
+def correctness_evaluator(inputs: dict, outputs: dict, reference_outputs: dict):
+    return correctness_judge(
+        inputs=inputs["question"],
+        outputs=outputs["answer"],
+        reference_outputs=reference_outputs["answer"]
+    )
+
+def hallucination_evaluator(inputs: dict, outputs: dict, reference_outputs: dict):
+    return hallucination_judge(
+        inputs=inputs["question"],
+        outputs=outputs["answer"],
+        context=outputs["context"],
+        reference_outputs=reference_outputs["answer"],
+    )
+
+def retrieval_evaluator(inputs: dict, outputs: dict):
+    return retrieval_judge(
+        inputs=inputs["question"],
+        context=outputs["context"],
+    )
+
+client = Client()
+results = client.evaluate(
+    rag_pipeline,
+    data="hr-policy-rag-eval-data",
+    evaluators=[correctness_evaluator, hallucination_evaluator, retrieval_evaluator],
+    experiment_prefix="hr-rag-openevals",
+    max_concurrency=4,
+    metadata={"chunk_size": 500, "k": 5, "llm": "gpt-4o-mini", "judge": JUDGE_MODEL},
+)
