@@ -3,12 +3,14 @@ import sqlite3
 import uuid
 from pathlib import Path
 
-DB_NAME=str(Path(__file__).parent/"tasks.db")
+DB_NAME = str(Path(__file__).parent/"tasks.db")
 
 mcp = MCPServer("TaskPlanner")
 
+
 def getConnection():
     return sqlite3.connect(DB_NAME)
+
 
 def init_db():
     conn = getConnection()
@@ -27,7 +29,9 @@ def init_db():
     conn.commit()
     conn.close()
 
+
 init_db()
+
 
 @mcp.tool()
 def createTask(title: str, description: str, priority: str, deadline: str, status: str):
@@ -45,6 +49,7 @@ def createTask(title: str, description: str, priority: str, deadline: str, statu
     conn.close()
     return "Task Created Successfully"
 
+
 @mcp.tool()
 def deleteTask(id: str):
     """
@@ -52,19 +57,20 @@ def deleteTask(id: str):
     """
     conn = getConnection()
     cursor = conn.cursor()
-    
+
     cursor.execute("Select * from tasks where id=?", (id,))
     row = cursor.fetchone()
-    
+
     if not row:
         conn.close()
         return f"Task with ID {id} not found."
-    
+
     cursor.execute("Delete from tasks where id=?", (id,))
-    
+
     conn.commit()
     conn.close()
     return "Task Deleted Successfully"
+
 
 @mcp.tool()
 def getTask(id: str):
@@ -73,19 +79,20 @@ def getTask(id: str):
     """
     conn = getConnection()
     cursor = conn.cursor()
-    
+
     cursor.execute("Select * from tasks where id=?", (id,))
     row = cursor.fetchone()
-    
+
     if not row:
         conn.close()
         return f"Task with ID {id} not found."
-    
+
     cols = [d[0] for d in cursor.description]
     task = dict(zip(cols, row))
-    
+
     conn.close()
     return task
+
 
 @mcp.tool()
 def getAllTasks(x=None):
@@ -94,14 +101,16 @@ def getAllTasks(x=None):
     """
     conn = getConnection()
     cursor = conn.cursor()
-    
-    cursor.execute("Select id, title, description, priority, deadline, status from tasks")
-    
+
+    cursor.execute(
+        "Select id, title, description, priority, deadline, status from tasks")
+
     cols = [d[0] for d in cursor.description]
     tasks = [dict(zip(cols, row)) for row in cursor.fetchall()]
-    
+
     conn.close()
     return tasks
 
-if __name__ == "main":
+
+if __name__ == "__main__":
     mcp.run()
