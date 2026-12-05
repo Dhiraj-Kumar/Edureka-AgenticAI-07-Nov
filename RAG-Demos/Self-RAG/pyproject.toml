@@ -1,0 +1,16 @@
+[project]
+name = "self-rag"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain>=1.5.2",
+    "langchain-chroma>=1.2.0",
+    "langchain-community>=0.4.2",
+    "langchain-openai>=1.8.7",
+    "langchain-openrouter>=0.3.0",
+    "langgraph>=1.2.25",
+    "pypdf>=7.2.0",
+    "python-dotenv>=1.2.4",
+]

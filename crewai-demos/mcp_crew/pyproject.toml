@@ -1,0 +1,26 @@
+[project]
+name = "mcp_crew"
+version = "0.1.0"
+description = "mcp_crew using crewAI"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai-tools[mcp]>=1.15.50",
+    "crewai[tools]>=1.15.18,<2.0.0",
+]
+
+[project.scripts]
+mcp_crew = "mcp_crew.main:run"
+run_crew = "mcp_crew.main:run"
+train = "mcp_crew.main:train"
+replay = "mcp_crew.main:replay"
+test = "mcp_crew.main:test"
+run_with_trigger = "mcp_crew.main:run_with_trigger"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"
+project_id = "c8eaebe7-cbcc-4e69-890f-d7417073f3a5"
