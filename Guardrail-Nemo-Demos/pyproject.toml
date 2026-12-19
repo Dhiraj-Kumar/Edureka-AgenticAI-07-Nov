@@ -1,0 +1,11 @@
+[project]
+name = "guardrail-demos"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain-openrouter>=0.3.0",
+    "nemoguardrails>=0.25.0",
+    "python-dotenv>=1.2.4",
+]
